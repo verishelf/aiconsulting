@@ -1,20 +1,22 @@
+import CheckoutForm from "@/components/CheckoutForm";
+
 const EMAIL = "hello@aiconsulting.com";
 
 const deliverables = [
   {
     number: "01",
-    title: "Workflow discovery",
-    text: "Map a real, repeatable piece of work—where time goes, what tools are already in play, and where a useful AI assist could fit.",
+    title: "Three-platform assessment",
+    text: "Review your workflows and choose three AI platforms that fit your business, existing tools, and safeguards.",
   },
   {
     number: "02",
-    title: "A practical integration plan",
-    text: "Choose one high-value, appropriately scoped workflow and define how people, data, and AI tools should work together.",
+    title: "Three to four project scopes",
+    text: "Define three to four practical projects with clear outcomes, dependencies, owners, and human review points.",
   },
   {
     number: "03",
-    title: "One working implementation",
-    text: "Configure and integrate the agreed workflow, with sensible review steps and human oversight built into the handoff.",
+    title: "Practical integrations",
+    text: "Bring the selected platforms into the agreed projects, with sensible review steps and human oversight built into the workflow.",
   },
   {
     number: "04",
@@ -31,13 +33,13 @@ const steps = [
   },
   {
     number: "02",
-    title: "Choose the right first use case",
-    text: "Together, we select a specific, useful opportunity and agree what is—and is not—in scope.",
+    title: "Choose the project portfolio",
+    text: "Together, we select three to four useful projects and agree what is—and is not—in scope.",
   },
   {
     number: "03",
-    title: "Build it into the workflow",
-    text: "We configure the agreed AI-assisted process, connect the relevant tools, and make review points clear.",
+    title: "Integrate three platforms",
+    text: "We connect the selected AI platforms to the agreed projects and make review points clear.",
   },
   {
     number: "04",
@@ -50,12 +52,17 @@ const faqs = [
   {
     question: "What does the $8,000 cover?",
     answer:
-      "It covers the scoped engagement: workflow discovery, a practical integration plan, one agreed AI-assisted workflow implementation, and a team handoff with operating notes. We confirm the exact scope with you before work begins.",
+      "It covers the scoped engagement: assessment of three selected AI platforms, three to four agreed projects, practical integration work, and a team handoff with operating notes. We confirm project scope and dependencies before work begins.",
   },
   {
     question: "Is $8,000 the price for every project?",
     answer:
-      "It is the fixed fee for the engagement described here, once the agreed scope is confirmed. If your needs call for more than one workflow or a different level of integration, we will discuss that separately before any additional work is agreed.",
+      "It is the upfront fee for the engagement described here, once the three-platform and three-to-four-project scope is confirmed. Additional work outside that scope is discussed separately before it is agreed.",
+  },
+  {
+    question: "What happens after the upfront payment?",
+    answer:
+      "A $1,000 monthly subscription for monitoring, maintenance, and optimization begins 30 days after the $8,000 payment and renews monthly until canceled. The recurring charge uses the payment method saved during Stripe Checkout.",
   },
   {
     question: "Do we need to know which AI tool to use?",
@@ -143,21 +150,21 @@ export default function Home() {
         <div className="hero-copy">
           <p className="eyebrow"><span className="eyebrow-dot" /> PRACTICAL AI, BUILT AROUND YOUR BUSINESS</p>
           <h1>Make AI part of <span>how your business works.</span></h1>
-          <p className="hero-description">A focused integration engagement to take one real business workflow from “we could use AI” to a practical, working part of the day.</p>
+          <p className="hero-description">A focused consulting engagement to bring three selected AI platforms into your business and move three to four practical projects from idea to working use.</p>
           <div className="hero-actions">
-            <a className="button button-lime" href="#contact">Talk through a workflow <Arrow diagonal /></a>
+            <a className="button button-lime" href="#checkout">Review the engagement <Arrow diagonal /></a>
             <a className="text-link light-link" href="#approach">See what’s included <span>↓</span></a>
           </div>
-          <div className="hero-proofline"><span className="hero-index">01 / BUSINESS AI INTEGRATION</span><span>ONE CLEAR SCOPE. ONE FIXED FEE.</span></div>
+          <div className="hero-proofline"><span className="hero-index">01 / BUSINESS AI INTEGRATION</span><span>THREE PLATFORMS. THREE TO FOUR PROJECTS.</span></div>
         </div>
         <div className="hero-art"><WorkflowGraphic /></div>
-        <div className="hero-price"><span className="price-label">THE FOCUSED ENGAGEMENT</span><strong>$8,000</strong><span className="price-note">Fixed fee for the agreed scope</span><span className="price-orbit" aria-hidden="true">↗</span></div>
+        <div className="hero-price"><span className="price-label">THE FOCUSED ENGAGEMENT</span><strong>$8,000</strong><span className="price-note">Then $1,000/month from day 30</span><span className="price-orbit" aria-hidden="true">↗</span></div>
       </section>
 
       <div className="principle-strip" aria-label="Engagement principles">
         <span>START WITH THE WORK</span><i />
         <span>KEEP PEOPLE IN CONTROL</span><i />
-        <span>BUILD FOR REAL USE</span><i />
+        <span>THREE PLATFORMS / REAL PROJECTS</span><i />
         <span>MAKE THE HANDOFF CLEAR</span>
       </div>
 
@@ -167,8 +174,8 @@ export default function Home() {
           <h2>Less AI theatre.<br /><span>More useful work.</span></h2>
         </div>
         <div className="offer-intro">
-          <p className="section-lede">AI should earn its place in your business. We help identify a sensible first opportunity, integrate it into one agreed workflow, and give your team a clear way to run it.</p>
-          <p className="scope-note"><span className="note-mark">↳</span> A defined first implementation—not an open-ended transformation promise. We agree what fits before work begins.</p>
+          <p className="section-lede">AI should earn its place in your business. We assess three selected platforms, scope three to four practical projects, and help integrate them into the way your team works.</p>
+          <p className="scope-note"><span className="note-mark">↳</span> The platforms and project requirements are agreed with you before work begins; no particular vendor or outcome is assumed.</p>
         </div>
         <div className="deliverable-list">
           {deliverables.map((item) => (
@@ -187,9 +194,9 @@ export default function Home() {
           <div className="process-heading">
             <div>
               <p className="eyebrow"><span className="eyebrow-dot" /> FROM FIRST LOOK TO INTEGRATION</p>
-              <h2>A straightforward<br />way to <span>get moving.</span></h2>
+            <h2>A straightforward<br />way to <span>get moving.</span></h2>
             </div>
-            <p className="process-aside">Good implementation starts by understanding how the work happens today—not by dropping a tool on top of it.</p>
+            <p className="process-aside">Good implementation starts by understanding how the work happens today, then selecting platforms and projects that fit.</p>
           </div>
           <div className="process-list">
             {steps.map((step) => (
@@ -210,8 +217,23 @@ export default function Home() {
         <div className="price-copy">
           <p className="eyebrow eyebrow-ink"><span className="eyebrow-dot" /> CLEAR BEFORE WE BEGIN</p>
           <h2>Know the fee.<br /><span>Know the scope.</span></h2>
-          <p>The engagement is <strong>$8,000</strong> for the agreed first workflow integration. Before work starts, we’ll confirm the use case, deliverables, access needed, and schedule together.</p>
+          <p>The engagement starts with <strong>$8,000 upfront</strong> for the three-platform, three-to-four-project scope. Monitoring, maintenance, and optimization are <strong>$1,000 per month</strong>, beginning 30 days after payment and renewing monthly until canceled.</p>
           <a className="text-link ink-link" href="#faq">How the fixed fee works <Arrow diagonal /></a>
+          <p className="business-target">Business target: 10 client engagements. This is a growth goal, not a limit on availability.</p>
+        </div>
+      </section>
+
+      <section className="checkout-section" id="checkout">
+        <div className="checkout-shell">
+          <div className="checkout-heading">
+            <p className="eyebrow eyebrow-ink"><span className="eyebrow-dot" /> START THE ENGAGEMENT</p>
+            <h2>Clear terms.<br /><span>Then secure checkout.</span></h2>
+            <p>One-time integration payment today, followed by monthly monitoring, maintenance, and optimization starting 30 days later.</p>
+          </div>
+          <div className="checkout-card">
+            <div className="checkout-schedule"><div><span>TODAY</span><strong>$8,000</strong><small>One-time integration fee</small></div><b aria-hidden="true">→</b><div><span>FROM DAY 30</span><strong>$1,000<span>/mo</span></strong><small>Monitoring, maintenance &amp; optimization</small></div></div>
+            <CheckoutForm />
+          </div>
         </div>
       </section>
 

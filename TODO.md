@@ -1,9 +1,14 @@
 # To Do
 
-- [x] **Offer and hero —** The homepage clearly introduces an AI consulting offer for businesses integrating practical AI into their operations; states the engagement price as **$8,000**; and presents a prominent inquiry call to action.
-- [x] **Services and engagement scope —** The site gives a straightforward explanation of the business AI integration services and what the fixed-fee engagement includes, using clear, credible language and avoiding invented client logos, testimonials, or performance claims.
+- [x] **Offer and hero —** The homepage introduces an AI consulting offer that integrates three selected AI platforms across three to four agreed projects per client; states the $8,000 upfront fee and $1,000 monthly service beginning 30 days after payment; and presents a prominent checkout and inquiry call to action.
+- [x] **Services and engagement scope —** Explain the agreed three-platform, three-to-four-project scope with human oversight and a clear team handoff. Do not invent client results, name platform commitments not selected by the client, or guarantee outcomes.
 - [x] **Client process —** A concise process section explains how a client moves from an initial assessment to practical AI implementation.
 - [x] **Inquiry path —** The site includes a contact or inquiry section that gives prospective clients a clear next step.
-- [x] **Price FAQ —** The site includes an FAQ section addressing common questions about the engagement and its fixed price.
-- [x] **Public-page discoverability —** The homepage presents meaningful content in initial HTML, a descriptive title and meta description, appropriate social-preview metadata, a valid route manifest, and no guessed public canonical URL.
+- [x] **Price FAQ —** The site explains the $8,000 upfront fee and $1,000 monthly service, the first monthly charge 30 days after payment, and the monthly renewal; no claim says checkout return proves payment.
+- [x] **Business target —** Mention ten clients only as a business target, not as a verified customer count, false scarcity claim, or limit on availability.
+- [x] **Public-page discoverability —** Public pages have meaningful initial HTML, descriptive title/meta and social-preview metadata, valid route manifest, and no guessed public canonical URL.
 - [x] **Responsive, usable presentation —** The experience remains legible and navigable on mobile and desktop, with accessible labels, visible focus states, and reduced-motion support where applicable.
+- [x] **Checkout and consent —** Before opening Stripe Checkout, require affirmative consent to the one-time $8,000 payment, then $1,000 monthly for monitoring, maintenance, and optimization starting 30 days after confirmed payment and renewing monthly until canceled; use a saved payment method for recurring charges.
+- [x] **Checkout and subscription —** Create a Stripe Checkout session for the $8,000 fixed fee; only after a verified payment event create the $1,000 monthly subscription, with its first invoice scheduled 30 days after the recorded payment time. Do not create a subscription from a return-page visit alone.
+- [x] **Webhook and durable payment records —** Verify Stripe webhook signatures using the raw request body; persist the accepted consent, completed purchases, customer and Stripe identifiers, subscription state, and processed event IDs; handle redelivery idempotently without storing raw webhook payloads or card details.
+- [x] **Protected order history and deployment —** Provide authenticated `/orders` history, a health endpoint, a container configuration, and published routes that send payment/order APIs to the server while keeping public pages statically served.

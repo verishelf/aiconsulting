@@ -7,7 +7,7 @@ const socialImage = "https://files.manuscdn.com/user_upload_by_module/session_fi
 export const metadata: Metadata = {
   title: "AI Consulting — Practical AI Integration for Business",
   description:
-    "A focused, fixed-fee AI integration engagement for businesses ready to put practical AI to work. One scoped implementation for $8,000.",
+    "Integrate three selected AI platforms across three to four agreed business projects: $8,000 upfront, then $1,000 monthly for monitoring, maintenance, and optimization starting 30 days after payment.",
   keywords: [
     "AI consulting",
     "AI integration for business",
@@ -20,14 +20,14 @@ export const metadata: Metadata = {
     siteName: "AI Consulting",
     title: "AI Consulting — Practical AI Integration for Business",
     description:
-      "A focused, fixed-fee AI integration engagement for businesses ready to put practical AI to work. One scoped implementation for $8,000.",
+      "Integrate three selected AI platforms across three to four agreed business projects: $8,000 upfront, then $1,000 monthly for monitoring, maintenance, and optimization starting 30 days after payment.",
     images: [{ url: socialImage, alt: "AI Consulting — a practical AI integration engagement for $8,000" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "AI Consulting — Practical AI Integration for Business",
     description:
-      "A focused, fixed-fee AI integration engagement for businesses ready to put practical AI to work. One scoped implementation for $8,000.",
+      "Integrate three selected AI platforms across three to four agreed business projects: $8,000 upfront, then $1,000 monthly for monitoring, maintenance, and optimization starting 30 days after payment.",
     images: [socialImage],
   },
 };

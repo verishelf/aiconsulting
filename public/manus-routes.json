@@ -1,5 +1,8 @@
 {
   "routes": [
-    { "path": "/", "title": "AI Consulting — Practical AI Integration" }
+    { "path": "/", "title": "AI Consulting — Practical AI Integration" },
+    { "path": "/checkout/success", "title": "Checkout return — AI Consulting" },
+    { "path": "/checkout/cancelled", "title": "Checkout cancelled — AI Consulting" },
+    { "path": "/orders", "title": "Protected order history — AI Consulting" }
   ]
 }
