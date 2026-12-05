@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#111719"/>
+  <circle cx="1054" cy="160" r="360" fill="#D4F16F" fill-opacity=".035"/>
+  <path d="M735 312h100c36 0 33-100 77-100h65c41 0 37 100 79 100h58" stroke="#94AB69" stroke-width="2" stroke-dasharray="6 9"/>
+  <path d="M735 312h105c38 0 37 86 77 86h59c43 0 42-86 83-86" stroke="#94AB69" stroke-width="2" stroke-dasharray="6 9"/>
+  <circle cx="834" cy="312" r="5" fill="#111719" stroke="#BAD979" stroke-width="2"/>
+  <circle cx="912" cy="212" r="5" fill="#111719" stroke="#BAD979" stroke-width="2"/>
+  <circle cx="912" cy="398" r="5" fill="#111719" stroke="#BAD979" stroke-width="2"/>
+  <circle cx="1114" cy="312" r="5" fill="#D4F16F"/>
+  <path d="M884 72 909 86.5v29L884 130l-25-14.5v-29L884 72Z" stroke="#D4F16F" stroke-width="2"/>
+  <path d="m874 108 10-18 10 18m-14-7h9" stroke="#D4F16F" stroke-width="2"/>
+  <text x="956" y="94" fill="#F2F1EC" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">AI / CONSULTING</text>
+  <text x="84" y="220" fill="#D4F16F" font-family="Arial,sans-serif" font-size="17" letter-spacing="4">PRACTICAL AI, BUILT AROUND YOUR BUSINESS</text>
+  <text x="78" y="321" fill="#FAF9F5" font-family="Arial,sans-serif" font-size="73" font-weight="600" letter-spacing="-4">Make AI part of</text>
+  <text x="78" y="405" fill="#D4F16F" font-family="Arial,sans-serif" font-size="73" font-weight="600" letter-spacing="-4">how your business works.</text>
+  <text x="84" y="478" fill="#C5CBC6" font-family="Arial,sans-serif" font-size="22">A focused, fixed-fee integration engagement.</text>
+  <rect x="84" y="526" width="166" height="2" fill="#D4F16F"/>
+  <text x="84" y="574" fill="#D4F16F" font-family="Arial,sans-serif" font-size="30" font-weight="700">$8,000</text>
+  <text x="232" y="573" fill="#909A92" font-family="Arial,sans-serif" font-size="16">ONE SCOPED WORKFLOW</text>
+</svg>
