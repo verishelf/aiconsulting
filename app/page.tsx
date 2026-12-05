@@ -5,23 +5,23 @@ const EMAIL = "hello@aiconsulting.com";
 const deliverables = [
   {
     number: "01",
-    title: "Three-platform assessment",
-    text: "Review your workflows and choose three AI platforms that fit your business, existing tools, and safeguards.",
+    title: "Workflow map & opportunity brief",
+    text: "Document how the work happens today, where handoffs stall, which information is involved, and what a useful improvement would look like.",
   },
   {
     number: "02",
-    title: "Three to four project scopes",
-    text: "Define three to four practical projects with clear outcomes, dependencies, owners, and human review points.",
+    title: "Three-platform fit plan",
+    text: "Select three AI platforms against your workflows, current stack, access needs, and expected software or usage costs; make trade-offs visible before building.",
   },
   {
     number: "03",
-    title: "Practical integrations",
-    text: "Bring the selected platforms into the agreed projects, with sensible review steps and human oversight built into the workflow.",
+    title: "Three to four scoped projects",
+    text: "Agree project boundaries, dependencies, owners, acceptance checks, and human review points—then integrate the selected platforms into that work.",
   },
   {
     number: "04",
-    title: "Team handoff",
-    text: "Give your team clear operating notes, a walkthrough, and the next-step recommendations to keep improving with confidence.",
+    title: "Operating guide & team handoff",
+    text: "Receive practical run notes, a team walkthrough, known limitations, and recommendations for monitoring and maintaining the delivered workflows.",
   },
 ];
 
@@ -45,6 +45,27 @@ const steps = [
     number: "04",
     title: "Put your team in control",
     text: "Your team gets a walkthrough and practical documentation, not a mysterious system no one knows how to run.",
+  },
+];
+
+const useCases = [
+  {
+    number: "01 / CUSTOMER OPERATIONS",
+    title: "Support answers with a human check",
+    flow: "Approved knowledge → draft response → staff review",
+    text: "Help a team find relevant guidance and prepare a consistent first draft, while the person handling the request keeps the final say.",
+  },
+  {
+    number: "02 / SALES WORKFLOWS",
+    title: "Meeting notes into useful follow-up",
+    flow: "Notes → structured summary → next-step draft → owner approval",
+    text: "Turn scattered call notes into a reviewable summary and proposed follow-up, with an owner checking details before anything is sent or recorded.",
+  },
+  {
+    number: "03 / INTERNAL KNOWLEDGE",
+    title: "Answers grounded in approved documents",
+    flow: "Team question → source lookup → cited answer → escalation if unclear",
+    text: "Make recurring process questions easier to handle by pointing people back to approved material and routing uncertainty to the right person.",
   },
 ];
 
@@ -140,6 +161,7 @@ export default function Home() {
         </a>
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#approach">Approach</a>
+          <a href="#use-cases">Use cases</a>
           <a href="#process">Process</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -150,7 +172,7 @@ export default function Home() {
         <div className="hero-copy">
           <p className="eyebrow"><span className="eyebrow-dot" /> PRACTICAL AI, BUILT AROUND YOUR BUSINESS</p>
           <h1>Make AI part of <span>how your business works.</span></h1>
-          <p className="hero-description">A focused consulting engagement to bring three selected AI platforms into your business and move three to four practical projects from idea to working use.</p>
+          <p className="hero-description">A focused engagement to put three selected AI platforms to work across three to four agreed projects—with clear review points, practical documentation, and a team handoff.</p>
           <div className="hero-actions">
             <a className="button button-lime" href="#checkout">Review the engagement <Arrow diagonal /></a>
             <a className="text-link light-link" href="#approach">See what’s included <span>↓</span></a>
@@ -189,6 +211,27 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="use-case-section section-shell" id="use-cases">
+        <div className="use-case-heading">
+          <div>
+            <p className="eyebrow eyebrow-ink"><span className="eyebrow-dot" /> EXAMPLES TO MAKE IT TANGIBLE</p>
+            <h2>Start with a<br /><span>real piece of work.</span></h2>
+          </div>
+          <p>These are illustrative starting points, not promised results or claims about past clients. The right projects depend on your workflows, systems, and constraints.</p>
+        </div>
+        <div className="use-case-grid">
+          {useCases.map((example) => (
+            <article className="use-case-card" key={example.number}>
+              <span className="use-case-number">{example.number}</span>
+              <h3>{example.title}</h3>
+              <p className="use-case-flow">{example.flow}</p>
+              <p className="use-case-description">{example.text}</p>
+            </article>
+          ))}
+        </div>
+        <p className="use-case-footnote">Every workflow is scoped with its data access, human decision points, and acceptance checks before implementation.</p>
+      </section>
+
       <section className="process-section" id="process">
         <div className="process-shell">
           <div className="process-heading">
@@ -221,6 +264,24 @@ export default function Home() {
           <a className="text-link ink-link" href="#faq">How the fixed fee works <Arrow diagonal /></a>
           <p className="business-target">Business target: 10 client engagements. This is a growth goal, not a limit on availability.</p>
         </div>
+      </section>
+
+      <section className="feedback-section section-shell" id="feedback">
+        <div className="feedback-copy">
+          <p className="eyebrow eyebrow-ink"><span className="eyebrow-dot" /> CLIENT FEEDBACK</p>
+          <h2>Trust is earned.<br /><span>Never made up.</span></h2>
+          <p>There are no client testimonials published here yet. We will add real feedback only after an engagement and only with the client's permission—never invented quotes, names, or performance claims.</p>
+        </div>
+        <aside className="feedback-card">
+          <span className="feedback-card-label">WHAT YOU CAN REVIEW BEFORE WORK BEGINS</span>
+          <ul>
+            <li>A written scope for the three to four agreed projects</li>
+            <li>Platform choices and known third-party costs</li>
+            <li>Owners, dependencies, review points, and acceptance checks</li>
+            <li>Handoff notes and the monthly support terms</li>
+          </ul>
+          <p>Clear scope is the proof available up front. Client stories belong here once they are real and approved.</p>
+        </aside>
       </section>
 
       <section className="checkout-section" id="checkout">

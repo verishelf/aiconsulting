@@ -95,6 +95,19 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #657f20; outline-off
 .deliverable p { max-width: 470px; margin: 0; color: #5e6661; font-size: 12px; line-height: 1.7; }
 .item-plus { text-align: right; color: #829a3a; font-size: 19px; font-weight: 300; }
 
+.use-case-section { padding-top: 87px; padding-bottom: 91px; background: #e7e8df; }
+.use-case-heading { display: grid; grid-template-columns: 1fr .72fr; align-items: end; gap: 10%; }
+.use-case-heading h2, .feedback-copy h2 { margin: 0; font-size: clamp(38px, 4.2vw, 58px); line-height: 1.04; letter-spacing: -.07em; font-weight: 600; }
+.use-case-heading h2 span, .feedback-copy h2 span { color: #8da73c; }
+.use-case-heading > p { max-width: 370px; margin: 0 0 5px; color: #5f6862; font-size: 12px; line-height: 1.8; }
+.use-case-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 45px; }
+.use-case-card { min-height: 260px; padding: 24px 22px; background: var(--white); border: 1px solid #d4d7cc; border-top: 2px solid #8da73c; }
+.use-case-number, .feedback-card-label { color: #71852f; font: 9px/1.5 var(--mono); letter-spacing: .08em; }
+.use-case-card h3 { margin: 25px 0 14px; font-size: 17px; line-height: 1.3; letter-spacing: -.04em; }
+.use-case-flow { margin: 0; padding: 11px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: #394239; font: 9px/1.6 var(--mono); }
+.use-case-description { margin: 13px 0 0; color: #606862; font-size: 11px; line-height: 1.7; }
+.use-case-footnote { margin: 18px 0 0; color: #717970; font: 9px/1.7 var(--mono); letter-spacing: .02em; }
+
 .process-section { background: #1c2421; color: var(--white); padding: 93px 10.2% 39px; }
 .process-heading { display: flex; align-items: end; justify-content: space-between; gap: 35px; }
 .process-heading h2 { font-size: clamp(38px, 4.4vw, 59px); }
@@ -122,6 +135,15 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #657f20; outline-off
 .price-copy > p strong { color: var(--ink); }
 .ink-link { color: #313a34; border-bottom: 1px solid #9fa99a; padding-bottom: 7px; }
 .ink-link:hover { color: #718d2b; border-color: #718d2b; }
+
+.feedback-section { display: grid; grid-template-columns: .86fr 1.14fr; align-items: center; gap: 10%; padding-top: 84px; padding-bottom: 91px; }
+.feedback-copy { max-width: 490px; }
+.feedback-copy > p:last-child { margin: 22px 0 0; color: #606862; font-size: 12px; line-height: 1.8; }
+.feedback-card { padding: 29px 31px; border: 1px solid #cdd1c4; background: #faf9f5; }
+.feedback-card ul { display: grid; gap: 14px; margin: 22px 0; padding: 0; list-style: none; }
+.feedback-card li { position: relative; padding-left: 21px; color: #424b44; font-size: 12px; line-height: 1.65; }
+.feedback-card li::before { content: '↗'; position: absolute; left: 0; color: #829a3a; }
+.feedback-card > p { margin: 0; padding-top: 17px; border-top: 1px solid var(--line); color: #6c746d; font-size: 10px; line-height: 1.7; }
 
 .faq-section { background: #17201e; color: var(--white); padding: 95px 10.2% 104px; }
 .faq-shell { display: grid; grid-template-columns: .75fr 1.25fr; gap: 12%; }
@@ -204,6 +226,13 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #657f20; outline-off
   .deliverable h3 { font-size: 13px; }
   .deliverable p { grid-column: 2 / 3; margin-top: -1px; font-size: 11px; }
   .item-plus { grid-column: 3; grid-row: 1; }
+  .use-case-section { padding-top: 69px; padding-bottom: 72px; }
+  .use-case-heading { grid-template-columns: 1fr; gap: 21px; }
+  .use-case-heading h2, .feedback-copy h2 { font-size: 42px; }
+  .use-case-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; }
+  .use-case-card { min-height: 0; padding: 21px 18px; }
+  .use-case-card h3 { margin-top: 18px; font-size: 15px; }
+  .use-case-footnote { font-size: 8px; }
   .process-section { padding: 70px 7% 30px; }
   .process-heading { display: block; }
   .process-aside { margin: 20px 0 0; }
@@ -219,6 +248,10 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #657f20; outline-off
   .price-section { padding-top: 70px; padding-bottom: 75px; grid-template-columns: 1fr; gap: 42px; }
   .price-stamp { width: 210px; justify-self: start; margin-left: 8%; }
   .price-copy > p:not(.eyebrow) { font-size: 12px; }
+  .feedback-section { grid-template-columns: 1fr; gap: 28px; padding-top: 69px; padding-bottom: 74px; }
+  .feedback-copy > p:last-child { font-size: 11px; }
+  .feedback-card { padding: 23px 19px; }
+  .feedback-card li { font-size: 11px; }
   .faq-section { padding: 70px 7% 76px; }
   .faq-shell { grid-template-columns: 1fr; gap: 34px; }
   .faq-heading > p:not(.eyebrow) { margin-top: 18px; }

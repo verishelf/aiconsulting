@@ -2,6 +2,7 @@
 
 - [x] **Offer and hero —** The homepage introduces an AI consulting offer that integrates three selected AI platforms across three to four agreed projects per client; states the $8,000 upfront fee and $1,000 monthly service beginning 30 days after payment; and presents a prominent checkout and inquiry call to action.
 - [x] **Services and engagement scope —** Explain the agreed three-platform, three-to-four-project scope with human oversight and a clear team handoff. Do not invent client results, name platform commitments not selected by the client, or guarantee outcomes.
+- [x] **Value story and client feedback —** Add concrete deliverables and illustrative use cases that help prospective clients understand the engagement's value; include a transparent testimonial/feedback section without inventing quotes, client identities, or outcomes.
 - [x] **Client process —** A concise process section explains how a client moves from an initial assessment to practical AI implementation.
 - [x] **Inquiry path —** The site includes a contact or inquiry section that gives prospective clients a clear next step.
 - [x] **Price FAQ —** The site explains the $8,000 upfront fee and $1,000 monthly service, the first monthly charge 30 days after payment, and the monthly renewal; no claim says checkout return proves payment.
