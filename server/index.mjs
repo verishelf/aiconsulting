@@ -16,6 +16,9 @@ const MONTHLY_AMOUNT_CENTS = 100000;
 const UPFRONT_AMOUNT_CENTS = 800000;
 const TRIAL_SECONDS = 30 * 24 * 60 * 60;
 const BILLING_DESCRIPTION = "Monitoring, maintenance, and optimization";
+const INTAKE_FOCUS_AREAS = ["customer_support", "sales", "operations", "internal_knowledge", "other"];
+const INTAKE_TEAM_SIZES = ["1-5", "6-10", "11-25", "26-50", "51+"];
+const INTAKE_AI_STAGES = ["not_started", "exploring", "in_use"];
 
 const app = express();
 app.disable("x-powered-by");
@@ -24,6 +27,8 @@ app.set("trust proxy", 1);
 let pool;
 let stripe;
 let schemaReady = false;
+const checkoutIpAttempts = new Map();
+let nextCheckoutIpCleanup = 0;
 
 function getPool() {
   if (pool) return pool;
@@ -80,7 +85,53 @@ async function migrate() {
     stripe_price_id VARCHAR(255) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  await db.query(`CREATE TABLE IF NOT EXISTS client_intakes (
+    order_id CHAR(36) NOT NULL PRIMARY KEY,
+    company_name VARCHAR(200) NOT NULL,
+    job_role VARCHAR(120) NULL,
+    focus_area VARCHAR(40) NOT NULL,
+    workflow_summary VARCHAR(1200) NOT NULL,
+    team_size_band VARCHAR(20) NOT NULL,
+    current_ai_stage VARCHAR(24) NOT NULL,
+    privacy_notice_accepted_at DATETIME NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX client_intakes_created_at (created_at),
+    CONSTRAINT fk_client_intakes_order FOREIGN KEY (order_id) REFERENCES payment_orders(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  const [[intakeForeignKey]] = await db.query(
+    `SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
+     WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ?`,
+    ["client_intakes", "fk_client_intakes_order"],
+  );
+  if (!intakeForeignKey) {
+    await db.query(
+      "ALTER TABLE client_intakes ADD CONSTRAINT fk_client_intakes_order FOREIGN KEY (order_id) REFERENCES payment_orders(id) ON DELETE CASCADE",
+    );
+  }
   schemaReady = true;
+}
+
+function isCheckoutIpRateLimited(ip) {
+  const now = Date.now();
+  const windowMs = 60 * 60 * 1000;
+  const cutoff = now - windowMs;
+  if (now >= nextCheckoutIpCleanup) {
+    for (const [address, timestamps] of checkoutIpAttempts) {
+      const recent = timestamps.filter((timestamp) => timestamp > cutoff);
+      if (recent.length) checkoutIpAttempts.set(address, recent);
+      else checkoutIpAttempts.delete(address);
+    }
+    nextCheckoutIpCleanup = now + 5 * 60 * 1000;
+  }
+  const key = typeof ip === "string" && ip ? ip : "unknown";
+  const attempts = (checkoutIpAttempts.get(key) || []).filter((timestamp) => timestamp > cutoff);
+  if (attempts.length >= 12) {
+    checkoutIpAttempts.set(key, attempts);
+    return true;
+  }
+  attempts.push(now);
+  checkoutIpAttempts.set(key, attempts);
+  return false;
 }
 
 function dateToSql(date) {
@@ -321,6 +372,11 @@ function matchesAdminPassword(req) {
 }
 
 async function ordersPage(req, res) {
+  res.set({
+    "Cache-Control": "private, no-store, no-cache, must-revalidate, max-age=0",
+    Pragma: "no-cache",
+    Expires: "0",
+  });
   if (!process.env.ORDERS_ADMIN_PASSWORD) {
     return res.status(503).send("<h1>Orders unavailable</h1><p>Administrator access has not been configured.</p>");
   }
@@ -330,9 +386,12 @@ async function ordersPage(req, res) {
   }
   try {
     const [orders] = await getPool().query(
-      `SELECT id, customer_name, customer_email, status, currency, amount_paid_cents,
-              paid_at, trial_ends_at, subscription_status, stripe_subscription_id, created_at
-       FROM payment_orders ORDER BY created_at DESC LIMIT 500`,
+      `SELECT o.id, o.customer_name, o.customer_email, o.status, o.currency, o.amount_paid_cents,
+              o.paid_at, o.trial_ends_at, o.subscription_status, o.stripe_subscription_id, o.created_at,
+              i.company_name, i.job_role, i.focus_area, i.workflow_summary, i.team_size_band, i.current_ai_stage
+       FROM payment_orders AS o
+       LEFT JOIN client_intakes AS i ON i.order_id = o.id
+       ORDER BY o.created_at DESC LIMIT 500`,
     );
     const rows = orders.map((order) => `<tr>
       <td>${htmlEscape(formatDate(order.paid_at || order.created_at))}</td>
@@ -341,10 +400,11 @@ async function ordersPage(req, res) {
       <td><span class="status">${htmlEscape(order.status.replaceAll("_", " "))}</span><br><small>${htmlEscape(order.subscription_status || "")}</small></td>
       <td>${htmlEscape(formatDate(order.trial_ends_at))}</td>
       <td>${htmlEscape(order.stripe_subscription_id || "—")}</td>
+      <td><strong>${htmlEscape(order.company_name || "—")}</strong>${order.job_role ? `<br><small>${htmlEscape(order.job_role)}</small>` : ""}<br><small>${htmlEscape(order.focus_area || "No intake")} · ${htmlEscape(order.team_size_band || "—")} people · AI ${htmlEscape(order.current_ai_stage || "—")}</small>${order.workflow_summary ? `<p class="intake-summary">${htmlEscape(order.workflow_summary)}</p>` : ""}</td>
     </tr>`).join("");
     const body = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Order history · AI Consulting</title>
-<style>body{margin:0;background:#f2f1ec;color:#131719;font:14px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:48px auto;padding:0 24px}h1{font-size:32px;letter-spacing:-.04em}p,small,td span{color:#626a64}.table-wrap{overflow:auto;background:#fff;border:1px solid #d7d8d1}table{width:100%;border-collapse:collapse;min-width:780px}th,td{text-align:left;padding:14px 16px;border-bottom:1px solid #e2e3dc;vertical-align:top}th{font:11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.status{display:inline-block;padding:3px 8px;background:#e8f3c7;color:#304112;font-size:12px;text-transform:capitalize}.empty{padding:28px}</style>
-<main><h1>Order history</h1><p>Completed $8,000 payments and their monthly monitoring subscriptions. First renewal is scheduled 30 days after the payment date.</p><div class="table-wrap">${rows ? `<table><thead><tr><th>Payment date</th><th>Customer</th><th>Paid</th><th>Payment / subscription</th><th>First monthly charge</th><th>Subscription ID</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">No orders yet.</p>`}</div></main></html>`;
+<style>body{margin:0;background:#f2f1ec;color:#131719;font:14px/1.5 system-ui,sans-serif}main{max-width:1400px;margin:48px auto;padding:0 24px}h1{font-size:32px;letter-spacing:-.04em}p,small,td span{color:#626a64}.table-wrap{overflow:auto;background:#fff;border:1px solid #d7d8d1}table{width:100%;border-collapse:collapse;min-width:1100px}th,td{text-align:left;padding:14px 16px;border-bottom:1px solid #e2e3dc;vertical-align:top}th{font:11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.status{display:inline-block;padding:3px 8px;background:#e8f3c7;color:#304112;font-size:12px;text-transform:capitalize}.empty{padding:28px}.intake-summary{max-width:360px;margin:8px 0 0;white-space:pre-wrap;font-size:12px}</style>
+<main><h1>Order history</h1><p>Completed $8,000 payments and their monthly monitoring subscriptions. First renewal is scheduled 30 days after the payment date. Project intake details are private and visible only to administrators.</p><div class="table-wrap">${rows ? `<table><thead><tr><th>Payment date</th><th>Customer</th><th>Paid</th><th>Payment / subscription</th><th>First monthly charge</th><th>Subscription ID</th><th>Project intake</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">No orders yet.</p>`}</div></main></html>`;
     return res.type("html").send(body);
   } catch {
     return res.status(500).send("<h1>Unable to load orders</h1>");
@@ -382,33 +442,75 @@ app.post(
 
 app.use("/api", express.json({ limit: "16kb" }));
 app.post("/api/checkout", async (req, res) => {
-  const { customerName, customerEmail, consentAccepted } = req.body || {};
+  const {
+    customerName, customerEmail, companyName, jobRole, focusArea, workflowSummary,
+    teamSizeBand, currentAiStage, privacyNoticeAccepted, consentAccepted,
+  } = req.body || {};
   const name = typeof customerName === "string" ? customerName.trim() : "";
   const email = typeof customerEmail === "string" ? customerEmail.trim().toLowerCase() : "";
+  const company = typeof companyName === "string" ? companyName.trim() : "";
+  const role = typeof jobRole === "string" ? jobRole.trim() : "";
+  const workflow = typeof workflowSummary === "string" ? workflowSummary.trim() : "";
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!name || name.length > 200 || !emailPattern.test(email) || email.length > 320 || consentAccepted !== true) {
-    return res.status(400).json({ error: "Enter your name and a valid email, then accept the billing terms to continue." });
+  if (
+    !name || name.length > 200 || !emailPattern.test(email) || email.length > 320 ||
+    !company || company.length > 200 || role.length > 120 ||
+    !INTAKE_FOCUS_AREAS.includes(focusArea) || workflow.length < 20 || workflow.length > 1200 ||
+    !INTAKE_TEAM_SIZES.includes(teamSizeBand) || !INTAKE_AI_STAGES.includes(currentAiStage) ||
+    privacyNoticeAccepted !== true || consentAccepted !== true
+  ) {
+    return res.status(400).json({ error: "Complete each project question and accept the privacy notice and billing terms to continue." });
   }
   const originHeader = req.get("origin");
   let origin;
   try {
     const parsed = new URL(originHeader || "");
+    const requestHost = (req.get("x-forwarded-host") || req.get("host") || "").split(",")[0].trim();
     const localHttp = process.env.NODE_ENV !== "production" && ["localhost", "127.0.0.1"].includes(parsed.hostname);
-    if (!parsed.origin || (parsed.protocol !== "https:" && !(localHttp && parsed.protocol === "http:"))) throw new Error();
+    if (!parsed.origin || parsed.host !== requestHost || (parsed.protocol !== "https:" && !(localHttp && parsed.protocol === "http:"))) throw new Error();
     origin = parsed.origin;
   } catch {
     return res.status(400).json({ error: "Checkout must start from the secure consulting website." });
   }
 
-  const orderId = crypto.randomUUID();
+  if (isCheckoutIpRateLimited(req.ip)) {
+    return res.status(429).json({ error: "Too many checkout attempts from this network. Please wait before trying again." });
+  }
+
+  let orderId = null;
   try {
     const db = getPool();
-    await db.execute(
-      `INSERT INTO payment_orders
-        (id, customer_name, customer_email, status, amount_paid_cents, consent_accepted_at, consent_version)
-       VALUES (?, ?, ?, 'pending_checkout', ?, ?, ?)`,
-      [orderId, name, email, UPFRONT_AMOUNT_CENTS, dateToSql(new Date()), "billing-v1"],
+    const [[recent]] = await db.query(
+      "SELECT COUNT(*) AS attempts FROM payment_orders WHERE customer_email = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR)",
+      [email],
     );
+    if (Number(recent?.attempts || 0) >= 3) {
+      return res.status(429).json({ error: "Too many checkout attempts for this email. Please wait before trying again." });
+    }
+    orderId = crypto.randomUUID();
+    const connection = await db.getConnection();
+    try {
+      await connection.beginTransaction();
+      await connection.execute(
+        `INSERT INTO payment_orders
+          (id, customer_name, customer_email, status, amount_paid_cents, consent_accepted_at, consent_version)
+         VALUES (?, ?, ?, 'pending_checkout', ?, ?, ?)`,
+        [orderId, name, email, UPFRONT_AMOUNT_CENTS, dateToSql(new Date()), "billing-v1"],
+      );
+      await connection.execute(
+        `INSERT INTO client_intakes
+          (order_id, company_name, job_role, focus_area, workflow_summary, team_size_band,
+           current_ai_stage, privacy_notice_accepted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [orderId, company, role || null, focusArea, workflow, teamSizeBand, currentAiStage, dateToSql(new Date())],
+      );
+      await connection.commit();
+    } catch (error) {
+      try { await connection.rollback(); } catch {}
+      throw error;
+    } finally {
+      connection.release();
+    }
     const session = await getStripe().checkout.sessions.create({
       mode: "payment",
       customer_creation: "always",
@@ -441,9 +543,11 @@ app.post("/api/checkout", async (req, res) => {
     );
     return res.status(200).json({ url: session.url });
   } catch {
-    try {
-      await getPool().execute("UPDATE payment_orders SET status = 'checkout_creation_failed' WHERE id = ?", [orderId]);
-    } catch {}
+    if (orderId) {
+      try {
+        await getPool().execute("UPDATE payment_orders SET status = 'checkout_creation_failed' WHERE id = ?", [orderId]);
+      } catch {}
+    }
     console.error("[checkout] Unable to create a Stripe Checkout session.");
     return res.status(502).json({ error: "Secure checkout is temporarily unavailable. Please try again or contact us." });
   }
