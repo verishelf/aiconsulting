@@ -415,7 +415,7 @@ app.post("/api/checkout", async (req, res) => {
       customer_email: email,
       client_reference_id: orderId,
       allow_promotion_codes: false,
-      payment_method_types: ["card"],
+      allowed_payment_method_types: ["card"],
       metadata: { order_id: orderId, customer_email: email, customer_name: name },
       payment_intent_data: {
         setup_future_usage: "off_session",
