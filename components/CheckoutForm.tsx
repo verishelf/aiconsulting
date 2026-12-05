@@ -6,21 +6,24 @@ export default function CheckoutForm() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [checkoutUrl, setCheckoutUrl] = useState("");
 
   async function beginCheckout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    const popup = window.open("about:blank", "_blank");
-    if (!popup) {
-      setError("Allow pop-ups for this site so secure Stripe Checkout can open in a new tab.");
-      return;
-    }
-    popup.opener = null;
+    setCheckoutUrl("");
     setBusy(true);
-    setMessage("Opening secure Stripe Checkout in a new tab…");
-    const form = new FormData(event.currentTarget);
+    setMessage("Opening secure Stripe Checkout…");
+    let popup: Window | null = null;
 
     try {
+      const form = new FormData(event.currentTarget);
+      try {
+        popup = window.open("about:blank", "_blank");
+        if (popup) popup.opener = null;
+      } catch {
+        popup = null;
+      }
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -32,9 +35,28 @@ export default function CheckoutForm() {
       });
       const result = (await response.json()) as { url?: string; error?: string };
       if (!response.ok || !result.url) throw new Error(result.error || "Checkout could not be started.");
-      popup.location.replace(result.url);
+      const secureUrl = new URL(result.url);
+      if (secureUrl.protocol !== "https:" || secureUrl.hostname !== "checkout.stripe.com") {
+        throw new Error("The secure Checkout link could not be validated. Please try again.");
+      }
+      setCheckoutUrl(secureUrl.href);
+      if (popup) {
+        try {
+          popup.location.replace(secureUrl.href);
+          return;
+        } catch {
+          try { popup.close(); } catch {}
+          popup = null;
+        }
+      }
+      try {
+        window.location.assign(secureUrl.href);
+      } catch {
+        setMessage("");
+        setError("Secure Checkout is ready, but this browser could not open it automatically.");
+      }
     } catch (caught) {
-      popup.close();
+      if (popup && !popup.closed) popup.close();
       setError(caught instanceof Error ? caught.message : "Checkout could not be started. Please try again.");
       setMessage("");
     } finally {
@@ -70,6 +92,7 @@ export default function CheckoutForm() {
       <p className="checkout-disclaimer">You’ll review the order in Stripe Checkout before paying. A return to this website is not proof of payment; Stripe confirms completed payments securely.</p>
       <p className="checkout-status" role="status" aria-live="polite">{message}</p>
       {error && <p className="checkout-error" role="alert">{error}</p>}
+      {checkoutUrl && <p className="checkout-status">If Checkout did not open, <a href={checkoutUrl} target="_blank" rel="noreferrer">tap here to continue securely</a>.</p>}
     </form>
   );
 }
