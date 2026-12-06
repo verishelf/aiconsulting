@@ -1,6 +1,7 @@
 import CheckoutForm from "@/components/CheckoutForm";
 
 const EMAIL = "hello@aiconsulting.com";
+const fitCallHref = `mailto:${EMAIL}?subject=${encodeURIComponent("Request a 20-minute AI consulting fit call")}&body=${encodeURIComponent("Hello,\n\nI would like to request a 20-minute fit call.\n\nName:\nBusiness:\nTime zone:\nPreferred times (please include 2–3 options):\nWorkflow I would like to discuss:\n\nI will avoid sending confidential or sensitive information.\n")}`;
 
 const deliverables = [
   {
@@ -66,6 +67,51 @@ const useCases = [
     title: "Answers grounded in approved documents",
     flow: "Team question → source lookup → cited answer → escalation if unclear",
     text: "Make recurring process questions easier to handle by pointing people back to approved material and routing uncertainty to the right person.",
+  },
+];
+
+const samplePhases = [
+  {
+    number: "01 / DISCOVER",
+    title: "Map one real workflow",
+    output: "Workflow map + constraints",
+    text: "Review the current steps, systems, owners, data access, and where a person must stay in control.",
+  },
+  {
+    number: "02 / SCOPE",
+    title: "Choose the project portfolio",
+    output: "3 platforms + 3–4 scoped projects",
+    text: "Agree boundaries, dependencies, expected third-party costs, project owners, and acceptance checks before building.",
+  },
+  {
+    number: "03 / INTEGRATE",
+    title: "Build and validate",
+    output: "Tested, human-reviewed workflows",
+    text: "Integrate the selected platforms into the agreed projects, test representative scenarios, and refine with your team.",
+  },
+  {
+    number: "04 / HAND OFF",
+    title: "Train the team and operate",
+    output: "Run notes + monthly support",
+    text: "Walk through the system, document known limits, then provide monitoring, maintenance, and optimization from day 30.",
+  },
+];
+
+const sampleProjects = [
+  {
+    number: "01",
+    title: "Customer support draft helper",
+    flow: "Approved knowledge → source-linked draft → staff approval",
+  },
+  {
+    number: "02",
+    title: "Sales meeting follow-up",
+    flow: "Meeting notes → structured summary → owner-reviewed follow-up",
+  },
+  {
+    number: "03",
+    title: "Internal process answers",
+    flow: "Team question → approved source → cited answer or escalation",
   },
 ];
 
@@ -162,10 +208,11 @@ export default function Home() {
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#approach">Approach</a>
           <a href="#use-cases">Use cases</a>
+          <a href="#sample-plan">Sample plan</a>
           <a href="#process">Process</a>
           <a href="#faq">FAQ</a>
         </nav>
-        <a className="header-cta" href="#contact">Let’s talk <Arrow diagonal /></a>
+        <a className="header-cta" href="#fit-call">Request a fit call <Arrow diagonal /></a>
       </header>
 
       <section className="hero dark-section" id="top">
@@ -232,6 +279,41 @@ export default function Home() {
         <p className="use-case-footnote">Every workflow is scoped with its data access, human decision points, and acceptance checks before implementation.</p>
       </section>
 
+      <section className="sample-plan-section section-shell" id="sample-plan">
+        <div className="sample-plan-heading">
+          <div>
+            <p className="eyebrow eyebrow-ink"><span className="eyebrow-dot" /> AN ILLUSTRATIVE ENGAGEMENT</p>
+            <h2>From workflow<br /><span>to working handoff.</span></h2>
+          </div>
+          <p>This example shows the shape of a project—not a fixed schedule or promised result. Exact scope and timing depend on your systems, access, and agreed priorities.</p>
+        </div>
+        <ol className="sample-plan-phases">
+          {samplePhases.map((phase) => (
+            <li className="sample-plan-phase" key={phase.number}>
+              <span className="sample-plan-number">{phase.number}</span>
+              <h3>{phase.title}</h3>
+              <p>{phase.text}</p>
+              <strong>{phase.output}</strong>
+            </li>
+          ))}
+        </ol>
+        <div className="sample-project-bundle">
+          <div className="sample-project-heading">
+            <span className="sample-plan-number">EXAMPLE PROJECT BUNDLE</span>
+            <p>Possible starting points, selected only if they fit your business.</p>
+          </div>
+          <div className="sample-project-list">
+            {sampleProjects.map((project) => (
+              <article className="sample-project" key={project.number}>
+                <span className="item-number">{project.number}</span>
+                <div><h3>{project.title}</h3><p>{project.flow}</p></div>
+              </article>
+            ))}
+          </div>
+        </div>
+        <p className="sample-plan-footnote">No vendor is preselected. Any fourth project, delivery sequence, third-party fees, and acceptance criteria are agreed with you before implementation.</p>
+      </section>
+
       <section className="process-section" id="process">
         <div className="process-shell">
           <div className="process-heading">
@@ -281,6 +363,25 @@ export default function Home() {
             <li>Handoff notes and the monthly support terms</li>
           </ul>
           <p>Clear scope is the proof available up front. Client stories belong here once they are real and approved.</p>
+        </aside>
+      </section>
+
+      <section className="fit-call-section section-shell" id="fit-call">
+        <div className="fit-call-copy">
+          <p className="eyebrow"><span className="eyebrow-dot" /> BEFORE YOU DECIDE</p>
+          <h2>Let’s check<br /><span>the fit first.</span></h2>
+          <p>Request a 20-minute conversation about one workflow, your current tools, and whether the engagement scope makes sense for your team.</p>
+          <a className="button button-lime fit-call-button" href={fitCallHref}>Request a 20-minute fit call <Arrow diagonal /></a>
+          <p className="fit-call-confirmation">This opens an email request; it does not reserve a time. Include your time zone and 2–3 preferred windows. We’ll reply by email to confirm availability.</p>
+        </div>
+        <aside className="fit-call-agenda">
+          <span className="feedback-card-label">A SHORT, PRACTICAL CONVERSATION</span>
+          <ol>
+            <li><span>01</span><p>The workflow you want to improve and how it works today</p></li>
+            <li><span>02</span><p>Relevant systems, access constraints, and human review needs</p></li>
+            <li><span>03</span><p>Whether three platforms and three to four projects look like a fit</p></li>
+          </ol>
+          <p>No confidential files, credentials, or sensitive customer data are needed to request a call.</p>
         </aside>
       </section>
 

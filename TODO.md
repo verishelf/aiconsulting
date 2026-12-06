@@ -6,6 +6,8 @@
 - [x] **Pre-checkout client intake —** Provide a mobile-friendly step-by-step question popup with a real team-size slider before Stripe Checkout; validate answers server-side, store project details privately linked to the order, keep questionnaire answers out of Stripe, and require explicit billing consent.
 - [x] **Client process —** A concise process section explains how a client moves from an initial assessment to practical AI implementation.
 - [x] **Inquiry path —** The site includes a contact or inquiry section that gives prospective clients a clear next step.
+- [x] **Illustrative project plan —** Show a sample engagement sequence from workflow review and scope selection through platform integration, validation, handoff, and monthly support; include representative project examples, label the plan as illustrative, and do not promise vendor choices, timelines, or outcomes before assessment.
+- [x] **Fit-call request —** Give prospects a clear way to request a 20-minute fit conversation, explain what will be discussed, and collect preferred availability/time zone via email; state that sending a request does not reserve or confirm an appointment and avoid asking for confidential information.
 - [x] **Price FAQ —** The site explains the $8,000 upfront fee and $1,000 monthly service, the first monthly charge 30 days after payment, and the monthly renewal; no claim says checkout return proves payment.
 - [x] **Business target —** Mention ten clients only as a business target, not as a verified customer count, false scarcity claim, or limit on availability.
 - [x] **Public-page discoverability —** Public pages have meaningful initial HTML, descriptive title/meta and social-preview metadata, valid route manifest, and no guessed public canonical URL.
