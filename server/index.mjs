@@ -376,6 +376,7 @@ async function ordersPage(req, res) {
     "Cache-Control": "private, no-store, no-cache, must-revalidate, max-age=0",
     Pragma: "no-cache",
     Expires: "0",
+    "X-Robots-Tag": "noindex, nofollow, noarchive",
   });
   if (!process.env.ORDERS_ADMIN_PASSWORD) {
     return res.status(503).send("<h1>Orders unavailable</h1><p>Administrator access has not been configured.</p>");

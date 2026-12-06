@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Checkout not completed | AI Consulting",
+  description: "Checkout was not completed for the AI Consulting engagement.",
+  robots: { index: false, follow: false },
+};
+
 export default function CheckoutCancelledPage() {
   return (
     <main className="checkout-result dark-section">

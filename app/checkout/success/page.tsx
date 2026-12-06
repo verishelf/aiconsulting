@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Checkout return | AI Consulting",
+  description: "Return from the secure checkout for AI Consulting.",
+  robots: { index: false, follow: false },
+};
+
 export default function CheckoutSuccessPage() {
   return (
     <main className="checkout-result dark-section">
