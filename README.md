@@ -9,11 +9,13 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The development front door runs Express on port 3000 for API, webhook, admin history, and health routes; public pages proxy to Next.js dev on port 3001. Check types with `pnpm typecheck` and create a static export with `pnpm build`.
+The development front door runs Express on port 3000 for the legacy API routes and proxies public pages to Next.js dev on port 3001. `pnpm build` creates the server-capable Next.js production build; `pnpm start` runs it.
 
 ## Payments
 
-The server creates a one-time Stripe Checkout session for the fixed $8,000 fee and collects a payment method for future off-session charges. After a signed Stripe event confirms payment, the webhook creates a $1,000/month subscription with its first invoice scheduled 30 days after the recorded payment time. Event IDs and order/subscription records are persisted in the managed MySQL database. The protected `/orders` page uses HTTP Basic authentication with the `ORDERS_ADMIN_PASSWORD` project secret.
+Vercel runs Next.js route handlers for checkout, Stripe webhooks, health, and protected order history; it does not run the Express custom server. Checkout creates a one-time Stripe session for $8,000 and collects a payment method for future off-session charges. Only a signed Stripe event confirming payment creates the $1,000/month subscription, with its first invoice scheduled 30 days after payment. Vercel stores private order/intake records, the billing catalog, and processed event IDs in Supabase, using the dedicated schema in `supabase/schema.sql`. The SQL must be applied once in the intended Supabase project. Anonymous and authenticated browser roles receive no access; only the server-side service-role key is used.
+
+For Vercel Production, configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (the signing secret for `https://aiconsulting-lac.vercel.app/api/stripe/webhook/`), `SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ORDERS_ADMIN_PASSWORD`. Add sensitive values as Vercel environment variables, never in source code or chat. Redeploy after changing environment variables. The protected `/orders` page uses HTTP Basic authentication with username `admin` and the configured administrator password.
 
 ## Before launch
 

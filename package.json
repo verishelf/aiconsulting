@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server/dev.mjs",
     "build": "next build",
-    "start": "node server/index.mjs",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3000}",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
