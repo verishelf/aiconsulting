@@ -68,24 +68,24 @@ export default function CheckoutForm() {
     setCheckoutUrl("");
     setBusy(true);
     setMessage("Preparing your secure checkout…");
-    let popup: Window | null = null;
 
     try {
-      // Open synchronously from the submit gesture for browsers that block delayed popups.
-      try {
-        popup = window.open("about:blank", "_blank");
-        if (popup) popup.opener = null;
-      } catch {
-        popup = null;
-      }
-
       const response = await fetch("/api/checkout/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(intake),
       });
-      const result = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !result.url) throw new Error(result.error || "Checkout could not be started.");
+      const responseText = await response.text();
+      let result: { url?: string; error?: string; reference?: string } = {};
+      try {
+        result = responseText ? JSON.parse(responseText) as typeof result : {};
+      } catch {
+        // A platform-level error page can be HTML rather than JSON.
+      }
+      if (!response.ok || !result.url) {
+        const reference = result.reference ? ` (reference ${result.reference})` : "";
+        throw new Error(`${result.error || "Secure checkout is temporarily unavailable. Please try again or contact us."}${reference}`);
+      }
 
       const secureUrl = new URL(result.url);
       if (secureUrl.protocol !== "https:" || secureUrl.hostname !== "checkout.stripe.com") {
@@ -93,20 +93,9 @@ export default function CheckoutForm() {
       }
 
       setCheckoutUrl(secureUrl.href);
-      dialogRef.current?.close();
-      if (popup) {
-        try {
-          popup.location.replace(secureUrl.href);
-          setMessage("Checkout opened in a new tab. If you do not see it, use the secure link below.");
-          return;
-        } catch {
-          try { popup.close(); } catch {}
-          popup = null;
-        }
-      }
+      setMessage("Opening secure Stripe Checkout…");
       window.location.assign(secureUrl.href);
     } catch (caught) {
-      if (popup && !popup.closed) popup.close();
       setError(caught instanceof Error ? caught.message : "Checkout could not be started. Please try again.");
       setMessage("");
     } finally {
@@ -211,6 +200,7 @@ export default function CheckoutForm() {
             )}
 
             {error && <p className="checkout-error intake-error" role="alert">{error}</p>}
+            {checkoutUrl && <p className="checkout-status intake-error">If this page does not continue, <a href={checkoutUrl}>tap here to open Stripe Checkout securely.</a></p>}
             <div className="intake-actions">
               {step > 0 && <button className="intake-back" type="button" onClick={() => setStep((current) => Math.max(0, current - 1))} disabled={busy}>Back</button>}
               <button className="button button-dark intake-next" type="submit" disabled={busy}>

@@ -75,6 +75,20 @@ function update(table: string, filters: Record<string, string>, data: Record<str
   });
 }
 
+function safeErrorMetadata(error: unknown) {
+  const value = error && typeof error === "object" ? error as Record<string, unknown> : {};
+  const safe = (candidate: unknown) => typeof candidate === "string"
+    ? candidate.replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 80) || undefined
+    : undefined;
+  return {
+    errorName: safe(value.name),
+    stripeType: safe(value.type),
+    stripeCode: safe(value.code),
+    stripeStatus: typeof value.statusCode === "number" ? value.statusCode : undefined,
+    stripeRequestId: safe(value.requestId),
+  };
+}
+
 function limitedByIp(ip: string) {
   const now = Date.now();
   const cutoff = now - 60 * 60 * 1000;
@@ -151,6 +165,7 @@ export async function createCheckout(request: Request) {
   if (limitedByIp(ip)) return Response.json({ error: "Too many checkout attempts from this network. Please wait before trying again." }, { status: 429 });
 
   let orderId: string | undefined;
+  let failureStage = "database_intake";
   try {
     const recentSince = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const recent = await supabase<Order[]>("aiconsulting_payment_orders", query({
@@ -185,6 +200,7 @@ export async function createCheckout(request: Request) {
       throw error;
     }
 
+    failureStage = "stripe_checkout_session";
     const session = await stripe().checkout.sessions.create({
       mode: "payment",
       customer_creation: "always",
@@ -206,12 +222,17 @@ export async function createCheckout(request: Request) {
       success_url: `${origin}/checkout/success/?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/checkout/cancelled/`,
     });
+    failureStage = "store_checkout_session";
     await update("aiconsulting_payment_orders", { id: `eq.${orderId}` }, { stripe_checkout_session_id: session.id });
     return Response.json({ url: session.url });
-  } catch {
+  } catch (error) {
     if (orderId) await update("aiconsulting_payment_orders", { id: `eq.${orderId}` }, { status: "checkout_creation_failed" }).catch(() => undefined);
-    console.error("[checkout] Unable to create a Stripe Checkout session.");
-    return Response.json({ error: "Secure checkout is temporarily unavailable. Please try again or contact us." }, { status: 502 });
+    const reference = crypto.randomUUID().slice(0, 8);
+    console.error("[checkout] Initialization failed.", JSON.stringify({ reference, stage: failureStage, ...safeErrorMetadata(error) }));
+    return Response.json({
+      error: "Secure checkout is temporarily unavailable. Please try again or contact us.",
+      reference,
+    }, { status: 502 });
   }
 }
 
